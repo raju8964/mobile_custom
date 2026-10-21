@@ -116,8 +116,10 @@ The upload button was tested with a separate 10-second clip of two other houses.
 After upload and re-indexing (about 40 seconds), `blue victorian house` returned
 that clip first and then the tour's Victorian houses, grouped by video.
 
-The iOS app was built for the iOS 27 simulator and opens on the sign-in screen;
-the live search flow above was run on Android only.
+On iOS, an automated run on the iOS 27 simulator (iPhone 17) signed in with the
+same key, searched `house with triangular rooftop` (00:00 A-frame, 00:36
+gasshō-zukuri) and opened playback at the A-frame. The other searches above were
+run on Android.
 
 ## Things to watch out for
 

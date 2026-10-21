@@ -51,8 +51,10 @@ The SDK comes from GitHub, pinned to the 1.3.0 release commit, because pub.dev
 had 1.2.3 when this was written (see `pubspec.yaml`).
 
 1. Paste the API key on the sign-in screen and tap **Continue**.
-2. Tap **Prepare videos for search**. The tour is uploaded and indexed; in
-   testing this took about 30 seconds.
+2. If the library shows **Prepare videos for search**, tap it. The tour is
+   uploaded and indexed; in testing this took about 30 seconds. With the beta key
+   used for this delivery, `house_styles_demo` already holds the tour and its
+   index, so search works right away.
 3. Open **Search house styles** and tap an example, or type your own.
 
 ### iOS with Xcode 27
@@ -78,7 +80,7 @@ for both:
 - The key typed on the sign-in screen is kept in memory only. It is never
   stored, logged or compiled into the app, and **Sign out** clears it.
 - `auth.me()` confirms the key, then the app builds the same version-1
-  envelope an issuer would: collection `house_styles_example`, stream
+  envelope an issuer would: collection `house_styles_demo`, stream
   `house_tour`, read and write access, valid for one hour. The template's
   session controller renews it before it expires.
 - A rejected key returns to the sign-in screen with the reason. Server and
@@ -127,7 +129,7 @@ run on Android.
   unknown key with HTTP 503 `issuer_unavailable`. The app shows the status code
   and offers **Retry** and **Sign out**, so check the key before retrying.
 - **The beta key is shared.** It can see many collections. Everyone who runs
-  this app with the same key shares the `house_styles_example` collection,
+  this app with the same key shares the `house_styles_demo` collection,
   including **Storage & deletion → Delete cloud library**. For your own tests,
   change `developerLibraryScope` in `lib/user/developer_access.dart`.
 - **Search always finds the nearest frames.** Distance means "closer is

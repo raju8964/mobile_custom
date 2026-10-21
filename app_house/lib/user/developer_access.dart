@@ -6,7 +6,7 @@ import 'auth_adapter.dart';
 import 'vmodal_credential.dart';
 
 /// Library selector used by the developer sign-in.
-const developerLibraryScope = 'house_styles_example';
+const developerLibraryScope = 'house_styles_demo';
 
 /// Development-only sign-in for running the example with a VModal API key,
 /// without a Firebase project or a credential issuer.

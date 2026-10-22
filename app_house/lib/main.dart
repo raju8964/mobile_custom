@@ -8,10 +8,14 @@ import 'package:video_player/video_player.dart';
 import 'data/archive_controller.dart';
 import 'data/house_tour.dart';
 import 'data/search_gateway.dart';
-import 'ui/style.dart';
 import 'user/developer_access.dart';
 import 'user/login_page.dart';
 import 'user/user_session_controller.dart';
+
+const paper = Color(0xFFECE9E2);
+const ink = Color(0xFF252C29);
+const green = Color(0xFFAA4F2D);
+const secondary = Color(0xFF706F67);
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -104,7 +108,53 @@ class _HouseStylesAppState extends State<HouseStylesApp>
       ),
       title: 'House Styles',
       debugShowCheckedModeBanner: false,
-      theme: houseTheme(),
+      theme: ThemeData(
+        useMaterial3: true,
+        fontFamily: 'Instrument Sans',
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: green,
+          surface: paper,
+          brightness: Brightness.light,
+        ),
+        scaffoldBackgroundColor: paper,
+        appBarTheme: const AppBarTheme(
+          systemOverlayStyle: SystemUiOverlayStyle.dark,
+          backgroundColor: Colors.transparent,
+          foregroundColor: ink,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: false,
+          titleTextStyle: TextStyle(
+            color: ink,
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -.6,
+          ),
+        ),
+        textTheme: const TextTheme(
+          bodyMedium: TextStyle(color: ink),
+          bodySmall: TextStyle(color: secondary),
+        ),
+        dividerTheme: const DividerThemeData(
+          color: Color(0xFFDDDFD6),
+          thickness: .5,
+        ),
+        searchBarTheme: SearchBarThemeData(
+          elevation: const WidgetStatePropertyAll(0),
+          backgroundColor: const WidgetStatePropertyAll(Color(0xFFDFDCD4)),
+          hintStyle: const WidgetStatePropertyAll(
+            TextStyle(color: secondary, fontSize: 16),
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          ),
+        ),
+        bottomSheetTheme: const BottomSheetThemeData(
+          backgroundColor: paper,
+          showDragHandle: true,
+          modalBarrierColor: Color(0x66000000),
+        ),
+      ),
       home: session.state == SessionState.ready && session.canRead
           ? LibraryPage(controller: archive, session: session)
           : LoginPage(session: session, developer: developer),
@@ -131,7 +181,7 @@ class Frosted extends StatelessWidget {
     child: BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
       child: ColoredBox(
-        color: dark ? const Color(0x99191816) : const Color(0xDDF5F2EC),
+        color: dark ? const Color(0xA6252C29) : const Color(0xDDECE9E2),
         child: child,
       ),
     ),
@@ -234,369 +284,211 @@ class _LibraryPageState extends State<LibraryPage> {
     }
   }
 
-  void openMenu(String value) {
-    if (value == 'profile') {
-      showModalBottomSheet<void>(
-        context: context,
-        builder: (_) => ProfileSheet(session: widget.session),
-      );
-    }
-    if (value == 'history') {
-      Navigator.push(
-        context,
-        MaterialPageRoute<void>(builder: (_) => HistoryPage(archive: archive)),
-      );
-    }
-    if (value == 'storage') {
-      Navigator.push(
-        context,
-        MaterialPageRoute<void>(
-          builder: (_) => StorageDeletionPage(archive: archive),
-        ),
-      );
-    }
-    if (value == 'prepare' && widget.session.canWrite) {
-      prepareArchive(context, archive);
-    }
-  }
-
-  void play(ArchiveClip clip) {
-    if (clip.remoteOnly) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'This video is in the cloud but is not stored on this device.',
-          ),
-        ),
-      );
-    } else {
-      showRecording(context, archive, clip);
-    }
-  }
-
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: archive,
-    builder: (context, _) {
-      final tour = archive.clips.where((c) => c.id == tourClipId).firstOrNull;
-      return AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light,
-        child: Scaffold(
-          extendBody: true,
-          body: ListView(
-            padding: const EdgeInsets.only(bottom: 112),
-            children: [
-              LibraryHero(
-                tour: tour,
-                onPlay: tour == null ? null : () => play(tour),
-                menu: PopupMenuButton<String>(
-                  key: const Key('library_menu'),
-                  tooltip: 'More options',
-                  iconColor: Colors.white,
-                  onSelected: openMenu,
-                  itemBuilder: (_) => [
-                    const PopupMenuItem(
-                      value: 'profile',
-                      child: Text('Profile'),
-                    ),
-                    PopupMenuItem(
-                      value: 'prepare',
-                      enabled: widget.session.canWrite,
-                      child: const Text('Prepare videos for search'),
-                    ),
-                    const PopupMenuItem(
-                      value: 'history',
-                      child: Text('Sync history'),
-                    ),
-                    const PopupMenuItem(
-                      value: 'storage',
-                      child: Text('Storage & deletion'),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    FilledButton.icon(
-                      key: const Key('upload_video'),
-                      onPressed: archive.busy || !widget.session.canWrite
-                          ? null
-                          : uploadVideo,
-                      icon: const Icon(Icons.file_upload_outlined, size: 20),
-                      label: const Text('Upload video'),
-                    ),
-                    if (archive.busy) ...[
-                      const SizedBox(height: 16),
-                      WorkStatus(archive: archive),
-                    ],
-                    if (archive.connected &&
-                        !archive.ready &&
-                        !archive.busy) ...[
-                      const SizedBox(height: 16),
-                      NoticeCard(
-                        icon: Icons.auto_awesome_outlined,
-                        text:
-                            'Search needs a visual index first. Prepare uploads '
-                            'the videos below and indexes them, which takes a '
-                            'minute or two.',
-                        action: OutlinedButton(
-                          key: const Key('process'),
-                          onPressed: widget.session.canWrite
-                              ? () => prepareArchive(context, archive)
-                              : null,
-                          child: const Text('Prepare videos for search'),
-                        ),
-                      ),
-                    ],
-                    if (archive.connected &&
-                        archive.ready &&
-                        archive.clips.any((c) => !c.bundled && !c.uploaded) &&
-                        !archive.busy) ...[
-                      const SizedBox(height: 16),
-                      NoticeCard(
-                        icon: Icons.cloud_upload_outlined,
-                        text: 'New videos are on this device only.',
-                        action: OutlinedButton(
-                          onPressed: widget.session.canWrite
-                              ? () => prepareArchive(context, archive)
-                              : null,
-                          child: const Text('Prepare added videos'),
-                        ),
-                      ),
-                    ],
-                    if (archive.events.isNotEmpty &&
-                        archive.events.first.error) ...[
-                      const SizedBox(height: 16),
-                      Text(
-                        archive.notice,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 32),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text('YOUR LIBRARY', style: overline()),
-                        ),
-                        Text(
-                          '${archive.clips.length} ${archive.clips.length == 1 ? 'video' : 'videos'}',
-                          style: const TextStyle(color: secondary),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    const Divider(height: 1),
-                    const SizedBox(height: 12),
-                    for (final clip in archive.clips)
-                      VideoRow(clip: clip, onTap: () => play(clip)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          bottomNavigationBar: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-              child: SearchDock(onTap: archive.ready ? openSearch : null),
-            ),
-          ),
-        ),
-      );
-    },
-  );
-}
-
-/// Full-width cover of the bundled tour with the app's headline.
-class LibraryHero extends StatelessWidget {
-  const LibraryHero({
-    super.key,
-    required this.tour,
-    required this.onPlay,
-    required this.menu,
-  });
-  final ArchiveClip? tour;
-  final VoidCallback? onPlay;
-  final Widget menu;
-  @override
-  Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final top = MediaQuery.paddingOf(context).top;
-    return SizedBox(
-      height: (size.height * .56).clamp(380.0, 560.0),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (tour != null) ClipPoster(tour!) else const ColoredBox(color: ink),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: [0, .22, .5, 1],
-                colors: [
-                  Color(0x99000000),
-                  Color(0x00000000),
-                  Color(0x14000000),
-                  Color(0xE6141311),
-                ],
-              ),
-            ),
-          ),
-          Positioned(
-            left: 20,
-            right: 20,
-            bottom: 24,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tour == null
-                      ? 'VISUAL SEARCH'
-                      : 'THE TOUR · ${timeLabel(tour!.duration)} · ${tourStyles.length} STYLES',
-                  style: overline(color: const Color(0xCCFFFFFF)),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  'Find a house style by describing it.',
-                  style: display(38, weight: 500, color: Colors.white),
-                ),
-                if (onPlay != null) ...[
-                  const SizedBox(height: 18),
-                  Semantics(
-                    button: true,
-                    label: 'Play the tour',
-                    child: InkWell(
-                      key: const Key('play_tour'),
-                      onTap: onPlay,
-                      borderRadius: BorderRadius.circular(30),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: const BoxDecoration(
-                                color: paper,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.play_arrow_rounded,
-                                color: ink,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            const Text(
-                              'Play the tour',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          Positioned(
-            top: top + 6,
-            left: 20,
-            right: 4,
-            child: Row(
-              children: [
-                const BrandMark(color: Colors.white),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'House Styles',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: display(26, weight: 600, color: Colors.white),
-                  ),
-                ),
-                menu,
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A short status with one action, on a hairline card.
-class NoticeCard extends StatelessWidget {
-  const NoticeCard({
-    super.key,
-    required this.icon,
-    required this.text,
-    required this.action,
-  });
-  final IconData icon;
-  final String text;
-  final Widget action;
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: hairline),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    builder: (context, _) => Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        title: const Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: accent, size: 22),
-            const SizedBox(width: 12),
-            Expanded(
+            BrandMark(),
+            SizedBox(width: 10),
+            Flexible(
               child: Text(
-                text,
-                style: const TextStyle(color: secondary, height: 1.4),
+                'House Styles',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 14),
-        action,
-      ],
+        flexibleSpace: const Frosted(child: SizedBox.expand()),
+        actions: [
+          PopupMenuButton<String>(
+            key: const Key('library_menu'),
+            tooltip: 'More options',
+            onSelected: (value) {
+              if (value == 'profile') {
+                showModalBottomSheet<void>(
+                  context: context,
+                  builder: (_) => ProfileSheet(session: widget.session),
+                );
+              }
+              if (value == 'history') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => HistoryPage(archive: archive),
+                  ),
+                );
+              }
+              if (value == 'storage') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => StorageDeletionPage(archive: archive),
+                  ),
+                );
+              }
+              if (value == 'prepare' && widget.session.canWrite) {
+                prepareArchive(context, archive);
+              }
+            },
+            itemBuilder: (_) => [
+              const PopupMenuItem(value: 'profile', child: Text('Profile')),
+              PopupMenuItem(
+                value: 'prepare',
+                enabled: widget.session.canWrite,
+                child: const Text('Prepare videos for search'),
+              ),
+              const PopupMenuItem(
+                value: 'history',
+                child: Text('Sync history'),
+              ),
+              const PopupMenuItem(
+                value: 'storage',
+                child: Text('Storage & deletion'),
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          MediaQuery.paddingOf(context).top + kToolbarHeight + 16,
+          16,
+          96,
+        ),
+        children: [
+          const Text(
+            'Find a house style by describing it.',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -.5,
+              height: 1.15,
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            key: const Key('upload_video'),
+            onPressed: archive.busy || !widget.session.canWrite
+                ? null
+                : uploadVideo,
+            icon: const Icon(Icons.file_upload_outlined),
+            label: const Text('Upload video'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Videos',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+              Text(
+                '${archive.clips.length} ${archive.clips.length == 1 ? 'video' : 'videos'}',
+                style: const TextStyle(color: secondary),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          for (final clip in archive.clips)
+            VideoRow(
+              clip: clip,
+              onTap: () {
+                if (clip.remoteOnly) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'This video is in the cloud but is not stored on this device.',
+                      ),
+                    ),
+                  );
+                } else {
+                  showRecording(context, archive, clip);
+                }
+              },
+            ),
+          if (archive.busy) ...[
+            const SizedBox(height: 12),
+            WorkStatus(archive: archive),
+          ],
+          if (archive.connected && !archive.ready && !archive.busy) ...[
+            const SizedBox(height: 20),
+            const Text(
+              'Search needs a visual index first. Prepare uploads the videos '
+              'above and indexes them, which takes a minute or two.',
+              style: TextStyle(color: secondary),
+            ),
+            TextButton.icon(
+              key: const Key('process'),
+              onPressed: widget.session.canWrite
+                  ? () => prepareArchive(context, archive)
+                  : null,
+              icon: const Icon(Icons.cloud_upload_outlined),
+              label: const Text('Prepare videos for search'),
+            ),
+          ],
+          if (archive.connected &&
+              archive.ready &&
+              archive.clips.any((c) => !c.bundled && !c.uploaded) &&
+              !archive.busy)
+            TextButton.icon(
+              onPressed: widget.session.canWrite
+                  ? () => prepareArchive(context, archive)
+                  : null,
+              icon: const Icon(Icons.cloud_upload_outlined),
+              label: const Text('Prepare added videos'),
+            ),
+          if (archive.events.isNotEmpty && archive.events.first.error)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Text(
+                archive.notice,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+        ],
+      ),
+      extendBody: true,
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: SearchDock(onTap: archive.ready ? openSearch : null),
+        ),
+      ),
     ),
   );
 }
 
 class BrandMark extends StatelessWidget {
-  const BrandMark({super.key, this.color = accent});
-  final Color color;
+  const BrandMark({super.key});
   @override
   Widget build(BuildContext context) => SizedBox(
     width: 23,
     height: 23,
-    child: CustomPaint(painter: _BrandPainter(color)),
+    child: CustomPaint(painter: _BrandPainter()),
   );
 }
 
 /// The launcher icon's house: a triangular roof over walls and a door.
 class _BrandPainter extends CustomPainter {
-  _BrandPainter(this.color);
-  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = color
-      ..strokeWidth = 2.2
+      ..color = green
+      ..strokeWidth = 2.6
       ..style = PaintingStyle.stroke
       ..strokeJoin = StrokeJoin.round;
     canvas.drawPath(
@@ -621,51 +513,72 @@ class _BrandPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _BrandPainter oldDelegate) =>
-      oldDelegate.color != color;
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class SearchDock extends StatelessWidget {
   const SearchDock({super.key, required this.onTap});
   final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => Opacity(
-    opacity: onTap == null ? .55 : 1,
-    child: Material(
-      color: ink,
-      shape: const StadiumBorder(),
-      elevation: 6,
-      shadowColor: const Color(0x55191816),
-      child: InkWell(
-        key: const Key('open_search'),
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 8, 8, 8),
-          child: Row(
-            children: [
-              const Icon(Icons.search, color: paper, size: 22),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Text(
-                  'Search house styles',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: paper,
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(22),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x30212A24),
+          blurRadius: 22,
+          offset: Offset(0, 7),
+        ),
+      ],
+    ),
+    child: Frosted(
+      dark: true,
+      radius: 22,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: .28),
+            width: .8,
+          ),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: const Key('open_search'),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 10, 10),
+              child: Row(
+                children: [
+                  const Icon(Icons.search, color: Colors.white, size: 23),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Text(
+                      'Search house styles',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
-                ),
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE6A17F),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: const Icon(
+                      Icons.arrow_forward,
+                      color: ink,
+                      size: 21,
+                    ),
+                  ),
+                ],
               ),
-              Container(
-                width: 44,
-                height: 44,
-                decoration: const BoxDecoration(
-                  color: accentLight,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.arrow_forward, color: ink, size: 20),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -678,65 +591,102 @@ class VideoRow extends StatelessWidget {
   final ArchiveClip clip;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: clip.remoteOnly
-        ? '${clip.title}, cloud only, not on this device'
-        : 'Play ${clip.title}',
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: SizedBox(
-                width: 116,
-                height: 76,
-                child: Stack(
-                  fit: StackFit.expand,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: Semantics(
+      button: true,
+      label: clip.remoteOnly
+          ? '${clip.title}, cloud only, not on this device'
+          : 'Play ${clip.title}',
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: AspectRatio(
+          aspectRatio: 1.8,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ClipPoster(clip),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [.4, 1],
+                    colors: [Colors.transparent, Color(0xD919201C)],
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 12,
+                right: 12,
+                child: TimeBadge(seconds: clip.duration),
+              ),
+              Positioned(
+                left: 16,
+                bottom: 16,
+                right: 70,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ClipPoster(clip),
-                    Positioned(
-                      right: 6,
-                      bottom: 6,
-                      child: TimeBadge(seconds: clip.duration),
+                    Text(
+                      clip.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -.4,
+                        height: 1.12,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      clip.remoteOnly
+                          ? 'Cloud only · Not on this device'
+                          : city(clip),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFFDFE5DF),
+                      ),
                     ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    clip.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: display(22, weight: 600),
+              Positioned(
+                right: 12,
+                bottom: 12,
+                child: Frosted(
+                  dark: true,
+                  radius: 13,
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: .3),
+                        width: .7,
+                      ),
+                    ),
+                    child: Icon(
+                      clip.remoteOnly
+                          ? Icons.cloud_done_outlined
+                          : Icons.play_arrow_rounded,
+                      color: Colors.white,
+                      size: 24,
+                    ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    clip.remoteOnly
-                        ? 'Cloud only · Not on this device'
-                        : city(clip),
-                    style: const TextStyle(fontSize: 13, color: secondary),
-                  ),
-                ],
+                ),
               ),
-            ),
-            Icon(
-              clip.remoteOnly
-                  ? Icons.cloud_done_outlined
-                  : Icons.play_circle_outline,
-              color: ink,
-              size: 28,
-            ),
-          ],
+              Positioned.fill(
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(onTap: onTap),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     ),
@@ -764,7 +714,7 @@ class MissingFrame extends StatelessWidget {
   final IconData icon;
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: const Color(0xFFE9E3D9),
+    color: const Color(0xFFE0E3DA),
     child: Center(child: Icon(icon, color: secondary, size: 28)),
   );
 }
@@ -936,29 +886,37 @@ class _SearchPageState extends State<SearchPage> {
                 children: [
                   if (archive.busy) WorkStatus(archive: archive),
                   if (batch == null && !archive.searching) ...[
-                    const SizedBox(height: 8),
-                    Text('EXAMPLES', style: overline()),
-                    const SizedBox(height: 8),
-                    Text('Try a search', style: display(34, weight: 500)),
-                    const SizedBox(height: 18),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        'Try a search',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
                     ExampleQueries(onSelected: search),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 16),
                     const Text(
                       'Or describe a house in your own words: the roof, the '
                       'walls, the porch, the setting.',
-                      style: TextStyle(color: secondary, height: 1.45),
+                      style: TextStyle(color: secondary),
                     ),
                   ] else
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 20),
+                      padding: const EdgeInsets.only(bottom: 16),
                       child: ExampleQueries(onSelected: search, compact: true),
                     ),
                   if (batch != null && groups.isEmpty) ...[
                     const SizedBox(height: 56),
-                    Text(
+                    const Text(
                       'No matching moments',
                       textAlign: TextAlign.center,
-                      style: display(30, weight: 500),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     const Text(
@@ -979,12 +937,10 @@ class _SearchPageState extends State<SearchPage> {
                   ],
                   if (groups.isNotEmpty) ...[
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
+                      padding: const EdgeInsets.only(bottom: 12),
                       child: Text(
-                        '${groups.values.fold(0, (n, g) => n + g.length)} '
-                        '${groups.values.fold(0, (n, g) => n + g.length) == 1 ? 'MATCH' : 'MATCHES'}'
-                        ' · ${groups.length} ${groups.length == 1 ? 'VIDEO' : 'VIDEOS'}',
-                        style: overline(),
+                        '${groups.length} ${groups.length == 1 ? 'video' : 'videos'}',
+                        style: const TextStyle(color: secondary),
                       ),
                     ),
                     for (final entry in groups.entries) ...[
@@ -993,7 +949,10 @@ class _SearchPageState extends State<SearchPage> {
                             (entry.value.first.fileName.isNotEmpty
                                 ? entry.value.first.fileName
                                 : entry.key),
-                        style: display(30, weight: 600),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -1003,59 +962,52 @@ class _SearchPageState extends State<SearchPage> {
                         style: const TextStyle(color: secondary, fontSize: 13),
                       ),
                       const SizedBox(height: 12),
-                      const SizedBox(height: 6),
                       LayoutBuilder(
                         builder: (context, constraints) {
-                          final columns = constraints.maxWidth >= 600 ? 2 : 1;
-                          final width =
-                              (constraints.maxWidth - (columns - 1) * 16) /
-                              columns;
-                          final shown = expandedVideos.contains(entry.key)
-                              ? entry.value.length
-                              : entry.value.length.clamp(0, 2);
-                          return Wrap(
-                            spacing: 16,
-                            runSpacing: 22,
-                            children: [
-                              for (var i = 0; i < shown; i++)
-                                SizedBox(
-                                  width: width,
-                                  child: MomentTile(
-                                    key: Key('moment_${entry.key}_$i'),
-                                    hit: entry.value[i],
-                                    label: tourLabel(entry.value[i]),
-                                    large: true,
-                                    onTap: () {
-                                      final clip = archive.clipFor(
-                                        entry.value[i].hit,
-                                      );
-                                      if (clip != null && !clip.remoteOnly) {
-                                        showRecording(
-                                          context,
-                                          archive,
-                                          clip,
-                                          match: entry.value[i],
-                                          moments: entry.value,
-                                        );
-                                      } else {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          const SnackBar(
-                                            content: Text(
-                                              'This video is in the cloud but is not stored on this device.',
-                                            ),
-                                          ),
-                                        );
-                                      }
-                                    },
-                                  ),
+                          final count = constraints.maxWidth >= 600 ? 3 : 2;
+                          return GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: count,
+                                  mainAxisSpacing: 10,
+                                  crossAxisSpacing: 10,
+                                  childAspectRatio: 16 / 10,
                                 ),
-                            ],
+                            itemCount: expandedVideos.contains(entry.key)
+                                ? entry.value.length
+                                : entry.value.length.clamp(0, 2),
+                            itemBuilder: (_, i) => MomentTile(
+                              key: Key('moment_${entry.key}_$i'),
+                              hit: entry.value[i],
+                              label: tourLabel(entry.value[i]),
+                              onTap: () {
+                                final clip = archive.clipFor(
+                                  entry.value[i].hit,
+                                );
+                                if (clip != null && !clip.remoteOnly) {
+                                  showRecording(
+                                    context,
+                                    archive,
+                                    clip,
+                                    match: entry.value[i],
+                                    moments: entry.value,
+                                  );
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'This video is in the cloud but is not stored on this device.',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
                           );
                         },
                       ),
-                      const SizedBox(height: 8),
                       if (entry.value.length > 2)
                         Align(
                           alignment: Alignment.centerLeft,
@@ -1116,11 +1068,11 @@ class ExampleQueries extends StatelessWidget {
           key: Key('example_$example'),
           label: Text(example),
           onPressed: () => onSelected(example),
-          backgroundColor: Colors.white,
-          side: const BorderSide(color: hairline),
-          shape: const StadiumBorder(),
-          labelStyle: const TextStyle(color: ink, fontSize: 14),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+          backgroundColor: const Color(0xFFDFDCD4),
+          side: BorderSide.none,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
     ];
     if (!compact) return Wrap(spacing: 8, runSpacing: 8, children: chips);
@@ -1142,97 +1094,14 @@ class MomentTile extends StatelessWidget {
     required this.hit,
     required this.onTap,
     this.label,
-    this.large = false,
   });
   final FrameMatch hit;
   final VoidCallback onTap;
 
   /// Optional caption, such as the tour style shown at this moment.
   final String? label;
-
-  /// A full-width card with the caption under the frame, for search results.
-  final bool large;
-
-  Widget get _frame => hit.imageBytes != null
-      ? Image.memory(
-          hit.imageBytes!,
-          fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => const MissingFrame(),
-        )
-      : const MissingFrame();
-
   @override
-  Widget build(BuildContext context) => large ? _card() : _thumbnail();
-
-  Widget _card() => Semantics(
-    button: true,
-    label:
-        '${label == null ? '' : '$label, '}Play at ${hit.seconds == null ? 'unknown time' : timeLabel(hit.seconds!)}',
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  _frame,
-                  Positioned(
-                    right: 12,
-                    bottom: 12,
-                    child: Frosted(
-                      dark: true,
-                      radius: 22,
-                      child: const SizedBox(
-                        width: 44,
-                        height: 44,
-                        child: Icon(
-                          Icons.play_arrow_rounded,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Expanded(
-                child: Text(
-                  label ?? 'Matching frame',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: display(26, weight: 600),
-                ),
-              ),
-              if (hit.seconds != null)
-                Text(
-                  timeLabel(hit.seconds!),
-                  style: const TextStyle(
-                    color: secondary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    ),
-  );
-
-  Widget _thumbnail() => Semantics(
+  Widget build(BuildContext context) => Semantics(
     button: true,
     label:
         '${label == null ? '' : '$label, '}Play at ${hit.seconds == null ? 'unknown time' : timeLabel(hit.seconds!)}',
@@ -1241,7 +1110,14 @@ class MomentTile extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          _frame,
+          if (hit.imageBytes != null)
+            Image.memory(
+              hit.imageBytes!,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const MissingFrame(),
+            )
+          else
+            const MissingFrame(),
           if (label != null)
             Positioned(
               left: 7,
@@ -1457,19 +1333,20 @@ class _RecordingSheetState extends State<RecordingSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          widget.clip.title.toUpperCase(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: overline(),
+                          widget.clip.title,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 4),
                         Text(
                           widget.clip.id == tourClipId &&
                                   tourStyleAt(position / 1000) != null
                               ? 'Now showing: ${tourStyleAt(position / 1000)}'
                               : city(widget.clip),
                           key: const Key('now_showing'),
-                          style: display(28, weight: 600),
+                          style: const TextStyle(color: secondary),
                         ),
                       ],
                     ),
@@ -1528,7 +1405,10 @@ class _RecordingSheetState extends State<RecordingSheet> {
               if (p != null) ...[
                 if (widget.moments.length > 1) ...[
                   const SizedBox(height: 16),
-                  Text('OTHER MOMENTS', style: overline()),
+                  const Text(
+                    'Other moments',
+                    style: TextStyle(color: secondary),
+                  ),
                   const SizedBox(height: 8),
                   SizedBox(
                     height: 86,
@@ -1547,7 +1427,7 @@ class _RecordingSheetState extends State<RecordingSheet> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(13),
                             border: Border.all(
-                              color: active ? accent : Colors.transparent,
+                              color: active ? green : Colors.transparent,
                               width: 2,
                             ),
                           ),
@@ -1610,7 +1490,7 @@ class PlaybackControls extends StatelessWidget {
               child: SliderTheme(
                 data: SliderTheme.of(context).copyWith(
                   trackHeight: 2,
-                  activeTrackColor: accentLight,
+                  activeTrackColor: const Color(0xFFF2B28F),
                   inactiveTrackColor: Colors.white30,
                   thumbColor: Colors.white,
                   thumbShape: const RoundSliderThumbShape(

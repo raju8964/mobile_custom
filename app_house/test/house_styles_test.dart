@@ -31,15 +31,6 @@ FrameMatch tourMatch(String name, int offsetMs) => FrameMatch(
   }),
 );
 
-/// The library and sign-in screens open with a tall cover photo; a phone-sized
-/// view keeps the controls below it on screen.
-void usePhoneView(WidgetTester tester) {
-  tester.view.physicalSize = const Size(430, 1600);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
-}
-
 void main() {
   test('tour captions follow the four-second slides', () {
     expect(tourStyleAt(0), 'A-frame');
@@ -60,7 +51,6 @@ void main() {
   testWidgets('developer sign-in takes an obscured key and opens the library', (
     tester,
   ) async {
-    usePhoneView(tester);
     final archive = ArchiveController(
       persist: false,
       supportDirectory: Directory.systemTemp,
@@ -127,7 +117,6 @@ void main() {
   testWidgets('a rejected key shows why and leads back to the key form', (
     tester,
   ) async {
-    usePhoneView(tester);
     final archive = ArchiveController(persist: false);
     final access = DeveloperAccess(
       config: SdkConfig(maxRetries: 0),
@@ -182,7 +171,6 @@ void main() {
   testWidgets('tour results are captioned and other videos are not', (
     tester,
   ) async {
-    usePhoneView(tester);
     final c = ArchiveController(persist: false);
     c.batch = SearchBatch(
       matches: [

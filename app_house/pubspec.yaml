@@ -74,11 +74,15 @@ flutter:
     - assets/videos/
     - assets/stills/
     - assets/fonts/OFL.txt
+    - assets/fonts/OFL-CormorantGaramond.txt
 
   fonts:
     - family: Instrument Sans
       fonts:
         - asset: assets/fonts/InstrumentSans.ttf
+    - family: Cormorant Garamond
+      fonts:
+        - asset: assets/fonts/CormorantGaramond.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

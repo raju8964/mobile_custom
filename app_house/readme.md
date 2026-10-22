@@ -12,9 +12,13 @@ playback. Android and iOS.
 
 ## Screenshots
 
-| Sign-in | Library | Search results | Playback at a match |
+| Sign-in | Library | Search |
+| --- | --- | --- |
+| ![Developer sign-in with an API key field](readme_assets/1_sign_in.png) | ![Library with the house styles tour and the upload button](readme_assets/2_library.png) | ![Search page with the example queries](readme_assets/3_search.png) |
+
+| "house with triangular rooftop" | "white house with a front porch" | "house covered in snow" | Playback at a match |
 | --- | --- | --- | --- |
-| ![Developer sign-in with an API key field](readme_assets/sign_in.png) | ![Library with the house styles tour and the upload button](readme_assets/library.png) | ![Frames matching "house with triangular rooftop", each captioned with its style and time](readme_assets/search.png) | ![The tour playing from 00:20, the log cabin](readme_assets/playback.png) |
+| ![Six matching frames: A-frame 00:00, gasshō-zukuri 00:36, Victorian 00:44, thatched cottage 00:12, white Victorian 00:19, Spanish tile roof 00:27](readme_assets/4_results_rooftop.png) | ![White Victorian with a porch at 00:16, Victorian with a wraparound porch at 00:44](readme_assets/5_results_porch.png) | ![Tudor Revival at 00:40 and Craftsman bungalow at 00:28, both in snow](readme_assets/6_results_snow.png) | ![The tour playing from 00:20, the log cabin](readme_assets/7_playback.png) |
 
 ## What the app does
 

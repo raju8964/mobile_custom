@@ -12,9 +12,23 @@ playback. Android and iOS.
 
 ## Screenshots
 
-| Sign-in | Library | Search results | Playback at a match |
+| Sign-in | Library | Search |
+| --- | --- | --- |
+| ![Developer sign-in under the cover photo](readme_assets/1_sign_in.png) | ![Library with the tour as a full-width cover, the upload button and the library list](readme_assets/2_library.png) | ![Search page with the example queries](readme_assets/3_search.png) |
+
+| "house with triangular rooftop" | "white house with a front porch" | "house covered in snow" | Playback at a match |
 | --- | --- | --- | --- |
-| ![Developer sign-in with an API key field](readme_assets/sign_in.png) | ![Library with the house styles tour and the upload button](readme_assets/library.png) | ![Frames matching "house with triangular rooftop", each captioned with its style and time](readme_assets/search.png) | ![The tour playing from 00:20, the log cabin](readme_assets/playback.png) |
+| ![A-frame at 00:00 and gasshō-zukuri at 00:36](readme_assets/4_results_rooftop.png) | ![White Victorian with a porch at 00:16, Victorian with a wraparound porch at 00:44](readme_assets/5_results_porch.png) | ![Tudor Revival at 00:40 and Craftsman bungalow at 00:28, both in snow](readme_assets/6_results_snow.png) | ![The tour playing from 00:40, the Tudor Revival](readme_assets/7_playback.png) |
+
+### Design
+
+Ivory and near-black with a bronze accent, Cormorant Garamond for titles and
+Instrument Sans for text. The library opens on the tour as a full-width cover,
+search results are large cards with the style name under each frame, and the
+icon is a bronze house on charcoal. The palette, type and component styles are
+in [`lib/ui/style.dart`](lib/ui/style.dart).
+
+![Before and after: library, results and playback](readme_assets/before_after.png)
 
 ## What the app does
 
@@ -162,13 +176,16 @@ form). No test needs a key or network access.
 | --- | --- |
 | [`lib/user/developer_access.dart`](lib/user/developer_access.dart) | New: development-only sign-in with a runtime API key |
 | [`lib/data/house_tour.dart`](lib/data/house_tour.dart) | New: tour slide order, captions and example queries |
-| [`lib/main.dart`](lib/main.dart) | House Styles screens: upload button, example queries, captioned results, "Now showing" in playback |
-| [`lib/user/login_page.dart`](lib/user/login_page.dart) | API key form when the developer sign-in is used |
+| [`lib/ui/style.dart`](lib/ui/style.dart) | New: palette, type and theme |
+| [`lib/main.dart`](lib/main.dart) | House Styles screens: cover with the tour, upload button, example queries, large captioned result cards, "Now showing" in playback |
+| [`lib/user/login_page.dart`](lib/user/login_page.dart) | Cover photo and API key form when the developer sign-in is used |
 | [`lib/data/archive_controller.dart`](lib/data/archive_controller.dart) | Bundled tour instead of the street clips |
-| `assets/`, `android/`, `ios/` | Tour video and cover, app name, `app.housestyles.search` id, house icon, iOS 15.0 |
+| `assets/`, `android/`, `ios/` | Tour video and cover, Cormorant Garamond font, app name, `app.housestyles.search` id, house icon, iOS 15.0 |
 
 ## Media and license
 
 The source code is under the [MIT License](LICENSE), as in the template. The
 tour is made from CC0 photos on Wikimedia Commons; see
-[MEDIA_SOURCES.md](MEDIA_SOURCES.md).
+[MEDIA_SOURCES.md](MEDIA_SOURCES.md). Cormorant Garamond and Instrument Sans
+are under the SIL Open Font License (`assets/fonts/OFL-CormorantGaramond.txt`,
+`assets/fonts/OFL.txt`).

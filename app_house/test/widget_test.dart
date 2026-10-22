@@ -98,6 +98,15 @@ FrameMatch frameMatch({
   return FrameMatch(hit: VideoSearchHit(raw));
 }
 
+/// The library and sign-in screens open with a tall cover photo; a phone-sized
+/// view keeps the controls below it on screen.
+void usePhoneView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(430, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
 void main() {
   testWidgets(
     'collapsed A B A resets navigation and evicts private memory images',
@@ -210,16 +219,17 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text(clip.title), findsOneWidget);
+      // The playback sheet labels the video with its title in capitals.
+      expect(find.text(clip.title.toUpperCase()), findsOneWidget);
       archive.deactivate();
       await tester.pump();
-      expect(find.text(clip.title), findsNothing);
+      expect(find.text(clip.title.toUpperCase()), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       archive.file.complete(
         File('${Directory.systemTemp.path}/stale-never-open.mp4'),
       );
       await tester.pumpAndSettle();
-      expect(find.text(clip.title), findsNothing);
+      expect(find.text(clip.title.toUpperCase()), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       archive.dispose();
@@ -317,6 +327,7 @@ void main() {
     c.dispose();
   });
   testWidgets('sign in exposes library and sign out clears it', (tester) async {
+    usePhoneView(tester);
     final c = ArchiveController(
       persist: false,
       supportDirectory: Directory.systemTemp,
@@ -651,6 +662,7 @@ void main() {
   });
 
   testWidgets('remote-only row never opens local playback', (tester) async {
+    usePhoneView(tester);
     final c = ArchiveController(persist: false);
     final session = UserSessionController(
       auth: MockFirebaseAuth(),
